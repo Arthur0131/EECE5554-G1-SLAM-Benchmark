@@ -1,0 +1,15 @@
+# Local experiment outputs
+/results/
+/data/
+*.mcap
+*.bag
+*.db3
+*.csv
+*.log
+noise_manifest.json
+__pycache__/
+*.pyc
+.DS_Store
+build/
+install/
+log/
