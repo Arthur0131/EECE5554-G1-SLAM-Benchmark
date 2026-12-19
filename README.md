@@ -60,3 +60,15 @@ Jingshu Yang integrated and validated the simulation and recording pipeline. Sam
 ## Final Report description
 
 The simulation release implements a reproducible 50 m closed-loop Unitree G1 odometry benchmark in Isaac Sim 6.2. It integrates pretrained locomotion, lookahead path following, calibrated RGB-D and simulated Mid-360 sensing, and a ROS 2 MCAP recording and validation pipeline. Four versioned configurations capture the progression from 200 Hz joint measurements to physics-step 1 kHz acquisition and a forward-facing camera for camera–LiDAR overlap experiments.
+
+## Offline analysis on the final branch
+
+Source ROS 2 Jazzy and select a completed run folder containing `bag/` and `sim62_runs/`. The overlap script samples one scan per integer navigation second and writes its CSV and JSON to a new output directory.
+
+```bash
+python3 scripts/course_overlap.py /path/to/run /path/to/new-analysis
+```
+
+For the native 1 kHz audit, run `python3 scripts/check_joint_clock.py /path/to/run` after Phase 4 stream verification. The audit expects a writable `postflight/` folder. Use a working copy when writing derived files. The foot-kinematics script accepts the same run directory. It derives bilateral ankle-roll origin positions and velocities in the moving IMU frame.
+
+For citation, use the permanent GitHub commit link once the team selects its repository. The source tags identify the archived experimental configurations. The tip also contains this cross-configuration overlap analysis.
