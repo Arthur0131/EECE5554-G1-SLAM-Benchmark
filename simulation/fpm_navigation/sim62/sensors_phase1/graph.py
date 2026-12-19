@@ -104,7 +104,7 @@ def build_graph(graph,rgb,lidar,imu,poses):
                       (rp+'.outputs:renderProductPath',name+'.inputs:renderProductPath')])
         values.extend([(rp+'.inputs:cameraPrim',[usdrt.Sdf.Path(path)]),(name+'.inputs:topicName',topic),
                        (name+'.inputs:frameId',frame),(name+'.inputs:resetSimulationTimeOnStop',False)])
-    values.extend([('RGBProduct.inputs:width',1280),('RGBProduct.inputs:height',720),('RGB.inputs:type','rgb'),
+    values.extend([('RGBProduct.inputs:width',1284),('RGBProduct.inputs:height',818),('RGB.inputs:type','rgb'),
                    ('CloudProduct.inputs:width',1),('CloudProduct.inputs:height',1),('Cloud.inputs:type','point_cloud'),
                    ('Cloud.inputs:selectedMetadata',['Timestamp','Intensity'])])
     for index,(frame,pose) in enumerate(poses.items()):

@@ -1,7 +1,7 @@
 {
-  "profile": "R3",
-  "recording": "G1_course_full_20261214T015734Z_d3b076",
-  "mcap_sha256": "d5b880a7221a5cf2ae950d8f1607e160a292cc92b0e71e50f8a105940d0dd723",
+  "profile": "R4",
+  "recording": "G1_course_full_20261216T020839Z_7ffee4",
+  "mcap_sha256": "1a3a0cfc534a5559b861ea776c6012e469d632912b445f2149bb3b896eed35d6",
   "policy_sha256": "8e49741d3dbf9d7598e5c149775bc9e2a2efa7c285a7568194caeb92c32e6ef6",
   "foothold_predictor_sha256": "1ae7dfcbb88a19070834a1ba5a5257f927637759e623c34fef290ce5482c0bd5",
   "route_sha256": "cce5b7ea0675852dd8f0ef812a7d3df0a39bf5c1d0db0a1cf7b443cbb09b50de",

@@ -121,19 +121,19 @@ def verify(out, course_mode=None):
                     vel_error=max(vel_error,float(np.max(abs(velocities[i].ravel()-msg.velocity))))
                     paired+=1
             elif topic in ('/rgb','/depth'):
-                assert (msg.width,msg.height)==(1280,720)
+                assert (msg.width,msg.height)==(1284,818)
                 assert len(msg.data)==msg.step*msg.height
                 if topic=='/depth':
-                    assert msg.encoding=='32FC1' and not msg.is_bigendian and msg.step==1280*4
+                    assert msg.encoding=='32FC1' and not msg.is_bigendian and msg.step==1284*4
                     pixels=np.frombuffer(msg.data,dtype='<f4')[::67]
                     valid=pixels[np.isfinite(pixels)&(pixels>0)]
                     assert valid.size
                     depth_fraction.append(len(valid)/len(pixels))
                     ranges.append((float(valid.min()),float(valid.max())))
                 else:
-                    assert msg.encoding=='rgb8' and msg.step==1280*3
+                    assert msg.encoding=='rgb8' and msg.step==1284*3
             elif topic=='/camera_info':
-                assert (msg.width,msg.height)==(1280,720)
+                assert (msg.width,msg.height)==(1284,818)
                 cfg=dict(K=list(msg.k),P=list(msg.p),R=list(msg.r),D=list(msg.d),distortion=msg.distortion_model)
                 if intr: assert cfg==intr
                 intr=cfg
@@ -185,8 +185,8 @@ def verify(out, course_mode=None):
     assert all(stats[k]['missing_inside']==0 for k in rates)
     assert all(times[k]==times['/tf'] for k in ['/ground_truth/'+f for f in FRAMES])
     assert intr and np.allclose(np.array(intr['K']).reshape(3,3),np.array(intr['P']).reshape(3,4)[:,:3])
-    assert abs(intr['K'][0] - 1280*1.88/2.604)<1 and abs(intr['K'][4]-720*1.88/1.462)<3
-    assert np.allclose([intr['K'][2],intr['K'][5]],[640,360],atol=1)
+    assert abs(intr['K'][0] - 1284*1.88/3.76)<1 and abs(intr['K'][4]-818*1.88/2.3953894081)<3
+    assert np.allclose([intr['K'][2],intr['K'][5]],[642,409],atol=1)
     if course_mode:
         for topic in rates:
             assert stats[topic]['first_ns'] < 1e9 and stats[topic]['last_ns'] > (duration-.5)*1e9, topic
