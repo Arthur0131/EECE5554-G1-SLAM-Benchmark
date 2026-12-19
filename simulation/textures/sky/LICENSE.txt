@@ -1,0 +1,24 @@
+Sunflowers HDRI
+Original author: Sergej Majboroda
+Source: https://polyhaven.com/a/sunflowers
+Preferred sky-only edition: https://polyhaven.com/a/sunflowers_puresky
+Sky edits author: Jarod Guest
+License: CC0 1.0 Universal
+License text: https://creativecommons.org/publicdomain/zero/1.0/legalcode
+
+sunflowers_source.hdr initially comes from the 512 x 256 HDR copy bundled in
+Isaac Sim omni.kit.window.usd_paths. The desktop verification helper can upgrade
+it to the original 2048 x 1024 HDR from:
+https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/sunflowers_2k.hdr
+See processing.json for the actual packaged resolution and SHA-256 checksums.
+sunflowers_puresky_source.hdr, when present, is the official sky-only edition:
+https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/sunflowers_puresky_2k.hdr
+The processing script prefers that official Pure Sky source and does not crop
+or stretch its photographic sky. Both source editions use CC0.
+
+blue_clouds.hdr is a local derivative: terrestrial horizon removed, solar
+hotspot capped, per-hemisphere RGB radiance normalized. See processing.json
+and ../../prepare_sky_texture.py for processing details and checksums.
+texture_preview.jpg is a tonemapped texture inspection, NOT an RTX render.
+The derivative retains the packaged source resolution without upsampling.
+This resource can be included in a shared project under CC0.

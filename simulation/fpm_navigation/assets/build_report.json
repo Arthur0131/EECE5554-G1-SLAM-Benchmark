@@ -1,0 +1,78 @@
+{
+  "status": "PASS_USD_COMPOSITION_AND_FLOOR_GEOMETRY",
+  "source_sha256": "1ef94a0405d21189caac52acc0a920c53d12078b898c7545ec14526c6fe068aa",
+  "source": "../../g1_odometry_course.usda",
+  "walkable_meshes": [
+    "C_step_1",
+    "C_step_2",
+    "C_step_3",
+    "C_top_landing",
+    "Corner_floor",
+    "D_floor",
+    "E_floor",
+    "F_step_1",
+    "F_step_2",
+    "F_step_3",
+    "F_top_landing",
+    "GroundFoundation",
+    "RoughTerrain"
+  ],
+  "vertices": 23505,
+  "triangles": 46352,
+  "height_checks": [
+    {
+      "xy": [
+        12.5,
+        7.5
+      ],
+      "height": 0.5299999713897705,
+      "expected": 0.53
+    },
+    {
+      "xy": [
+        7.5,
+        12.5
+      ],
+      "height": 0.5299999713897705,
+      "expected": 0.53
+    },
+    {
+      "xy": [
+        12.5,
+        2.6
+      ],
+      "height": 0.17666666209697723,
+      "expected": 0.17666666666666667
+    },
+    {
+      "xy": [
+        12.5,
+        2.9
+      ],
+      "height": 0.35333332419395447,
+      "expected": 0.35333333333333333
+    },
+    {
+      "xy": [
+        12.5,
+        3.1
+      ],
+      "height": 0.5299999713897705,
+      "expected": 0.53
+    },
+    {
+      "xy": [
+        12.5,
+        2.0
+      ],
+      "height": 0.0,
+      "expected": 0.0
+    }
+  ],
+  "spawn_position": [
+    0.0,
+    0.0,
+    0.8050000003725291
+  ],
+  "gpu_validated": false
+}

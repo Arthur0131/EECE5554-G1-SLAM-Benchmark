@@ -1,0 +1,34 @@
+{
+  "units": "metres",
+  "frame": "world",
+  "start_xy": [
+    12.5,
+    4.1
+  ],
+  "segments": [
+    {
+      "id": "D_indoor",
+      "start_xy": [
+        12.5,
+        4.1
+      ],
+      "end_xy": [
+        12.5,
+        12.5
+      ],
+      "condition": "indoor straight north"
+    },
+    {
+      "id": "E_indoor",
+      "start_xy": [
+        12.5,
+        12.5
+      ],
+      "end_xy": [
+        4.1,
+        12.5
+      ],
+      "condition": "indoor west after 90 degree turn"
+    }
+  ]
+}

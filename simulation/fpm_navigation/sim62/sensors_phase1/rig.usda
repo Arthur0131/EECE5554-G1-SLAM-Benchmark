@@ -1,0 +1,26 @@
+#usda 1.0
+(
+    defaultPrim = "d435_link"
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+def Xform "d435_link"
+{
+    double3 xformOp:translate = (0.0576235, 0.01753, 0.41987)
+    double xformOp:rotateY = 47.6
+    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateY"]
+    def Camera "RGB" (
+        prepend apiSchemas = ["OmniSensorAPI"]
+    )
+    {
+        # USD camera looks along -Z, up +Y. The mount uses forward +X, up +Z.
+        quatd xformOp:orient = (0.5, 0.5, -0.5, -0.5)
+        uniform token[] xformOpOrder = ["xformOp:orient"]
+        float focalLength = 1.88
+        float horizontalAperture = 2.604
+        float verticalAperture = 1.462
+        float fStop = 0
+        float2 clippingRange = (0.05, 1000)
+        float omni:sensor:tickRate = 30
+    }
+}

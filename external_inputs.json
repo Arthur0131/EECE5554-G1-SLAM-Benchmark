@@ -1,0 +1,68 @@
+[
+  {
+    "source": "fpm",
+    "relative": "fpm/assets/data/G1/configuration/g1_base.usd",
+    "target": "simulation/fpm_navigation/sim62/overlay/fpm/assets/data/G1/configuration/g1_base.usd",
+    "sha256": "09a030de1eb3ad527f310a00eb520ad99f8064dbf856797c8877be44e10df402"
+  },
+  {
+    "source": "fpm",
+    "relative": "fpm/assets/data/G1/configuration/g1_base.usd",
+    "target": "foothold-prediction-model/fpm/assets/data/G1/configuration/g1_base.usd",
+    "sha256": "09a030de1eb3ad527f310a00eb520ad99f8064dbf856797c8877be44e10df402"
+  },
+  {
+    "source": "fpm",
+    "relative": "fpm/assets/data/G1/configuration/g1_physics.usd",
+    "target": "simulation/fpm_navigation/sim62/overlay/fpm/assets/data/G1/configuration/g1_physics.usd",
+    "sha256": "45d2d5a833d196b813f09ca7412f8b8dffbc6a553273b659b77508637e569ceb"
+  },
+  {
+    "source": "fpm",
+    "relative": "fpm/assets/data/G1/configuration/g1_physics.usd",
+    "target": "foothold-prediction-model/fpm/assets/data/G1/configuration/g1_physics.usd",
+    "sha256": "45d2d5a833d196b813f09ca7412f8b8dffbc6a553273b659b77508637e569ceb"
+  },
+  {
+    "source": "fpm",
+    "relative": "fpm/assets/data/G1/configuration/g1_sensor.usd",
+    "target": "simulation/fpm_navigation/sim62/overlay/fpm/assets/data/G1/configuration/g1_sensor.usd",
+    "sha256": "cc22250f7e4b68ca06e1255ef9e95a421304c99921df1110dee1a79a069586aa"
+  },
+  {
+    "source": "fpm",
+    "relative": "fpm/assets/data/G1/configuration/g1_sensor.usd",
+    "target": "foothold-prediction-model/fpm/assets/data/G1/configuration/g1_sensor.usd",
+    "sha256": "cc22250f7e4b68ca06e1255ef9e95a421304c99921df1110dee1a79a069586aa"
+  },
+  {
+    "source": "fpm",
+    "relative": "fpm/assets/data/G1/g1.usd",
+    "target": "simulation/fpm_navigation/sim62/overlay/fpm/assets/data/G1/g1.usd",
+    "sha256": "ba5f5f1ea271e6db4cd597a9d63a9b33fa3b1986c6ebb79d5c4fd5a36d75d370"
+  },
+  {
+    "source": "fpm",
+    "relative": "fpm/assets/data/G1/g1.usd",
+    "target": "foothold-prediction-model/fpm/assets/data/G1/g1.usd",
+    "sha256": "ba5f5f1ea271e6db4cd597a9d63a9b33fa3b1986c6ebb79d5c4fd5a36d75d370"
+  },
+  {
+    "source": "fpm",
+    "relative": "demo/model_10000.pt",
+    "target": "foothold-prediction-model/demo/model_10000.pt",
+    "sha256": "8e49741d3dbf9d7598e5c149775bc9e2a2efa7c285a7568194caeb92c32e6ef6"
+  },
+  {
+    "source": "fpm",
+    "relative": "demo/foot_model_10002.pt",
+    "target": "foothold-prediction-model/demo/foot_model_10002.pt",
+    "sha256": "1ae7dfcbb88a19070834a1ba5a5257f927637759e623c34fef290ce5482c0bd5"
+  },
+  {
+    "source": "rotary",
+    "relative": ".",
+    "target": "simulation/fpm_navigation/sim62/sensors_phase1/Example_Rotary.usda",
+    "sha256": "0812faf5c310f40316d5a11ab0c6786e19e18ac12cea10edc2e7ee44fc56c8c6"
+  }
+]

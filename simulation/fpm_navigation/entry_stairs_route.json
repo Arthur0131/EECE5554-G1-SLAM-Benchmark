@@ -1,0 +1,22 @@
+{
+  "units": "metres",
+  "frame": "world",
+  "start_xy": [
+    12.5,
+    1.4
+  ],
+  "segments": [
+    {
+      "id": "C_all_and_landing",
+      "start_xy": [
+        12.5,
+        1.4
+      ],
+      "end_xy": [
+        12.5,
+        4.1
+      ],
+      "condition": "entry stairs all three and indoor landing"
+    }
+  ]
+}

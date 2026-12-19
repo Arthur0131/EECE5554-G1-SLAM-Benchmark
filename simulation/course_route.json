@@ -1,0 +1,134 @@
+{
+  "units": "metres",
+  "frame": "world",
+  "nominal_planar_length_m": 50.0,
+  "start_xy": [
+    0,
+    0
+  ],
+  "initial_heading_rad": 0,
+  "speeds_mps": [
+    0.3,
+    0.6,
+    0.9
+  ],
+  "directions": [
+    "CCW",
+    "CW"
+  ],
+  "segments": [
+    {
+      "id": "A",
+      "start_xy": [
+        0,
+        0
+      ],
+      "end_xy": [
+        12.5,
+        0
+      ],
+      "start_distance_m": 0,
+      "end_distance_m": 12.5,
+      "condition": "rough terrain; void on outer south side"
+    },
+    {
+      "id": "B",
+      "start_xy": [
+        12.5,
+        0
+      ],
+      "end_xy": [
+        12.5,
+        2.5
+      ],
+      "start_distance_m": 12.5,
+      "end_distance_m": 15.0,
+      "condition": "outdoor approach"
+    },
+    {
+      "id": "C",
+      "start_xy": [
+        12.5,
+        2.5
+      ],
+      "end_xy": [
+        12.5,
+        3.5
+      ],
+      "start_distance_m": 15.0,
+      "end_distance_m": 16.0,
+      "condition": "entry stairs"
+    },
+    {
+      "id": "D",
+      "start_xy": [
+        12.5,
+        3.5
+      ],
+      "end_xy": [
+        12.5,
+        12.5
+      ],
+      "start_distance_m": 16.0,
+      "end_distance_m": 25.0,
+      "condition": "textured indoor arm"
+    },
+    {
+      "id": "E",
+      "start_xy": [
+        12.5,
+        12.5
+      ],
+      "end_xy": [
+        3.5,
+        12.5
+      ],
+      "start_distance_m": 25.0,
+      "end_distance_m": 34.0,
+      "condition": "low-texture indoor arm"
+    },
+    {
+      "id": "F",
+      "start_xy": [
+        3.5,
+        12.5
+      ],
+      "end_xy": [
+        2.5,
+        12.5
+      ],
+      "start_distance_m": 34.0,
+      "end_distance_m": 35.0,
+      "condition": "exit stairs"
+    },
+    {
+      "id": "G",
+      "start_xy": [
+        2.5,
+        12.5
+      ],
+      "end_xy": [
+        0,
+        12.5
+      ],
+      "start_distance_m": 35.0,
+      "end_distance_m": 37.5,
+      "condition": "outdoor approach"
+    },
+    {
+      "id": "H",
+      "start_xy": [
+        0,
+        12.5
+      ],
+      "end_xy": [
+        0,
+        0
+      ],
+      "start_distance_m": 37.5,
+      "end_distance_m": 50.0,
+      "condition": "near-field assets outside west side"
+    }
+  ],
+  "notes": "Distances label the planned planar path, not the executed 3D trajectory. CW reverses traversal; segment IDs remain spatial."
+}
