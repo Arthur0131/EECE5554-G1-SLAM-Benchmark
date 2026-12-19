@@ -1,14 +1,14 @@
 {
-  "profile": "R2",
-  "recording": "G1_course_full_20261213T131851Z_7d310a",
-  "mcap_sha256": "73ceb63e21cfa2e1761246b28d1d6ca384273a61af0fab65fa276f703e39712f",
+  "profile": "R3",
+  "recording": "G1_course_full_20261214T015734Z_d3b076",
+  "mcap_sha256": "d5b880a7221a5cf2ae950d8f1607e160a292cc92b0e71e50f8a105940d0dd723",
   "policy_sha256": "8e49741d3dbf9d7598e5c149775bc9e2a2efa7c285a7568194caeb92c32e6ef6",
   "foothold_predictor_sha256": "1ae7dfcbb88a19070834a1ba5a5257f927637759e623c34fef290ce5482c0bd5",
   "route_sha256": "cce5b7ea0675852dd8f0ef812a7d3df0a39bf5c1d0db0a1cf7b443cbb09b50de",
   "physics_dt": 0.001,
   "policy_dt": 0.02,
   "speeds_mps": {
-    "normal": 0.3,
-    "stairs": 0.3
+    "normal": 1.0,
+    "stairs": 1.0
   }
 }

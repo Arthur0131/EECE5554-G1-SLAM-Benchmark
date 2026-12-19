@@ -53,6 +53,7 @@ def save(): (output/'run.json').write_text(json.dumps(report,indent=2,default=st
 def tensor(x): return getattr(x,'torch',x)
 save();app=env=log=None
 samples=[]
+gait_stream=None
 try:
     print(f'[SIM62] Starting runtime; visualizers={a.visualizer}',flush=True)
     app=AppLauncher(a).app
@@ -142,6 +143,14 @@ try:
         report['turn_speed_rad_s']=a.turn_speed
         print(f'[SIM62] Following {route}; normal={a.speed}, stairs={a.stair_speed} m/s',flush=True)
     log=(output/'tracking.csv').open('w',newline='');writer=csv.writer(log);writer.writerow(['time_s','x','y','z','yaw','vx','vy','wz','done','segment','phase','cross_track_m','progress_m'])
+    contact_sensor=env.scene['contact_forces']
+    feet=['left_ankle_roll_link','right_ankle_roll_link']
+    foot_indices=[contact_sensor.body_names.index(name) for name in feet]
+    link_indices=[robot.body_names.index(name) for name in feet]
+    gait_stream=(output/'gait.csv').open('x',newline='')
+    gait=csv.writer(gait_stream)
+    gait.writerow(['time_s','roll_rad','pitch_rad','tilt_rad','left_fx_N','left_fy_N','left_fz_N','right_fx_N','right_fy_N','right_fz_N','left_x','left_y','left_z','right_x','right_y','right_z'])
+    report.update(contact_links=feet,gait_sample_hz=50,contact_sensor_period_s=cfg.scene.contact_forces.update_period,acceleration_limit_m_s2=.5,seed=cfg.seed)
     finished=None
     with torch.inference_mode():
         while app.is_running():
@@ -155,6 +164,12 @@ try:
             pos=tensor(robot.data.root_pos_w)[0].cpu().tolist()
             quat=tensor(robot.data.root_quat_w)
             yaw=euler_xyz_from_quat(quat)[2][0].item()
+            roll,pitch,_=euler_xyz_from_quat(quat)
+            xyzw=quat[0].tolist()
+            tilt=math.acos(min(1.,max(-1.,1.-2.*(xyzw[0]**2+xyzw[1]**2))))
+            forces=tensor(contact_sensor.data.net_forces_w)[0,foot_indices].detach().cpu().reshape(-1).tolist()
+            feet_xyz=robot.root_view.get_link_transforms().numpy()[0,link_indices,:3].reshape(-1).tolist()
+            gait.writerow([pose_time,float(roll[0]),float(pitch[0]),tilt,*forces,*feet_xyz])
             velocity=(0.,0.,0.)
             route_state={'segment':'','phase':'stand','cross_track_m':0.,'progress_m':0.}
             if now>=5:
@@ -197,6 +212,7 @@ except BaseException as error:
     print(f'[SIM62] Failure details saved to {output}', file=sys.stderr, flush=True)
     raise
 finally:
+    if gait_stream:gait_stream.close()
     if log:log.close()
     if samples:
         try:

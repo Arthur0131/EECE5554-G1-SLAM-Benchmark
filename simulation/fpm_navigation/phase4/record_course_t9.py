@@ -118,7 +118,7 @@ def record(mode):
         sim_args = [str(BASE/'sim62/sensors_phase1/run.sh'), '--scenario', 'course',
                     '--viz', 'none', '--livestream', '0', '--experience',
                     str(LAB/'apps/isaaclab.python.headless.rendering.kit'),
-                    '--real-time', '--speed', '0.3', '--stair-speed', '0.3',
+                    '--real-time', '--speed', '1.0', '--stair-speed', '1.0',
                     '--turn-speed', '1.0', '--max-seconds', str(seconds)]
         bag_path = Path('/mnt/bag')
         if mode == 'smoke':
