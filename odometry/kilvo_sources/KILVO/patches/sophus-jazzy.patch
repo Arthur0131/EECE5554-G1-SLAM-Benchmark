@@ -1,0 +1,34 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 8b5ee88d..41927434 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -49,7 +49,7 @@ FOREACH(class ${CLASSES})
+   LIST(APPEND SOURCES ${SOURCE_DIR}/${class}.cpp ${SOURCE_DIR}/${class}.h)
+ ENDFOREACH(class)
+ 
+-LINK_LIBRARIES (${PROJECT_NAME} ${LIBS})
++LINK_LIBRARIES (${LIBS})
+ 
+ set( Sophus_LIBRARIES ${Sophus_LIBRARIES} ${LIBS} )
+ 
+@@ -84,4 +84,4 @@ CONFIGURE_FILE( ${CMAKE_CURRENT_SOURCE_DIR}/SophusConfig.cmake.in
+ export( PACKAGE Sophus )
+ 
+ INSTALL(DIRECTORY sophus DESTINATION ${CMAKE_INSTALL_PREFIX}/include FILES_MATCHING PATTERN "*.h" )
+-INSTALL(TARGETS ${PROJECT_NAME} DESTINATION ${CMAKE_INSTALL_PREFIX}/lib )
+\ No newline at end of file
++INSTALL(TARGETS ${PROJECT_NAME} DESTINATION ${CMAKE_INSTALL_PREFIX}/lib )
+diff --git a/sophus/so2.cpp b/sophus/so2.cpp
+index 44fc4a1a..75988146 100644
+--- a/sophus/so2.cpp
++++ b/sophus/so2.cpp
+@@ -29,8 +29,7 @@ namespace Sophus
+ 
+ SO2::SO2()
+ {
+-  unit_complex_.real() = 1.;
+-  unit_complex_.imag() = 0.;
++  unit_complex_ = Complexd(1., 0.);
+ }
+ 
+ SO2

@@ -1,0 +1,117 @@
+laserMapping:
+  ros__parameters:
+    use_sim_time: true
+
+    common.lid_topic: /point_cloud
+    common.imu_topic: /imu/data
+    common.img_topic: /camera/color/image_raw
+    common.leg_topic: /kilvo/leg_kinematics
+    # This profile consumes FK-derived foot positions and velocities from the
+    # bag converter. The raw 29-angle /joint_states topic is not a KILVO leg input.
+    common.img_en: 0
+    common.lidar_en: 1
+    common.leg_en: 1
+    common.en_auto_mode: false
+    common.gravity_align_en: true
+    common.debug_output_en: false
+
+    extrin_calib.extrinsic_T: [0.012555048188, 0.034779999838, -0.058974223865]
+    extrin_calib.extrinsic_R: [-0.703714498194, 0.000062479108, -0.710482864768,
+                               0.000092581075, 0.999999995707, -0.000003760170,
+                               0.710482861483, -0.000068423354, -0.703714500957]
+    extrin_calib.Rcl: [0.000093308920, 0.999999488998, -0.000004276877,
+                       -0.710482639813, 0.000068423331, 0.703714004809,
+                       0.703713981504, -0.000062282551, 0.710482136875]
+    extrin_calib.Pcl: [0.005999947207, 0.051574203346, -0.028554790925]
+    extrin_calib.extR_urdf2Lid: [1.0, 0.0, 0.0,
+                                 0.0, 1.0, 0.0,
+                                 0.0, 0.0, 1.0]
+
+    time_offset.lidar_time_offset: 0.0
+    time_offset.imu_time_offset: 0.0
+    time_offset.img_time_offset: 0.0
+    time_offset.leg_time_offset: 0.0
+    time_offset.exposure_time_init: 0.0
+
+    preprocess.lidar_type: 7
+    preprocess.scan_line: 1
+    preprocess.point_filter_num: 1
+    preprocess.blind: 0.5
+    preprocess.filter_size_surf: 0.2
+    preprocess.feature_extract_enabled: false
+
+    imu.imu_en: true
+    imu.imu_int_frame: 40
+    imu.acc_cov: 0.5
+    imu.gyr_cov: 0.3
+    imu.gravity_est_en: true
+    imu.ba_bg_est_en: true
+
+    vio.max_iterations: 5
+    vio.outlier_threshold: 1000.0
+    vio.img_point_cov: 1000.0
+    vio.patch_size: 8
+    vio.patch_pyrimid_level: 4
+    vio.grid_size: 5
+    vio.grid_n_height: 17
+    vio.normal_en: true
+    vio.raycast_en: false
+    vio.inverse_composition_en: false
+    vio.exposure_estimate_en: true
+    vio.inv_expo_cov: 0.1
+
+    cam_model: Pinhole
+    cam_width: 640
+    cam_height: 480
+    scale: 1.0
+    cam_fx: 462.058349609375
+    cam_fy: 462.058349609375
+    cam_cx: 320.0
+    cam_cy: 240.0
+    cam_d0: 0.0
+    cam_d1: 0.0
+    cam_d2: 0.0
+    cam_d3: 0.0
+    cam_d4: 0.0
+
+    lio.max_iterations: 5
+    lio.dept_err: 0.02
+    lio.beam_err: 0.05
+    lio.min_eigen_value: 0.005
+    lio.voxel_size: 0.3
+    lio.max_layer: 2
+    lio.max_points_num: 50
+    lio.layer_init_num: [5, 5, 5, 5, 5]
+
+    kio.ankle2sole_model: 0.0
+    kio.vel_cnt_cov: [1.0, 1.0, 1.0]
+    kio.pos_cnt_cov: 0.1
+    kio.en_adapt_cov: true
+    kio.height2terr: 0
+
+    # Course-run KIO tuning. This recording's FK foot-velocity score is much
+    # smaller than KILVO's robot defaults; use the measured course scale.
+    contact.d_raise_thres: 2
+    # Avoid the IMU-only contact gate repeatedly resetting the leg detector's
+    # post-contact counter on this simulated gait. Foot velocity and the
+    # foot-height landing check provide the contact transitions here.
+    contact.d_conta_thres: 1000
+    contact.d_raise_count_thres: 5
+    contact.d_conta_count_thres: 5
+    contact.d_swsta_thres: 2
+    contact.add_contact_det_num: 5
+    contact.scale_k_sw2st: 0.5
+    contact.d_init: true
+
+    local_map.map_sliding_en: false
+    local_map.half_map_size: 100
+    local_map.sliding_thresh: 8.0
+
+    publish.dense_map_en: true
+    publish.pub_effect_point_en: false
+    publish.pub_plane_en: false
+    publish.pub_scan_num: 1
+    publish.blind_rgb_points: 0.0
+
+    pcd_save.pcd_save_en: false
+    pcd_save.interval: -1
