@@ -121,7 +121,7 @@ def build_graph(graph,rgb,lidar,imu,poses):
                        {keys.CREATE_NODES:nodes, keys.SET_VALUES:values, keys.CONNECT:edges})
 
     # Physics callbacks use their own on-demand graph at physics cadence.
-    imu_edges=[('Physics.outputs:step','Read.inputs:execIn'),
+    imu_edges=[('Physics.outputs:step','Gate.inputs:execIn'), ('Gate.outputs:execOut','Read.inputs:execIn'),
                ('Read.outputs:execOut','Publish.inputs:execIn'),
                ('Read.outputs:sensorTime','Publish.inputs:timeStamp'),
                ('Context.outputs:context','Publish.inputs:context')]
@@ -131,8 +131,8 @@ def build_graph(graph,rgb,lidar,imu,poses):
                         'pipeline_stage':og.GraphPipelineStage.GRAPH_PIPELINE_STAGE_ONDEMAND},
                        {keys.CREATE_NODES:[('Physics','isaacsim.core.nodes.OnPhysicsStep'),
                                            ('Context','isaacsim.ros2.bridge.ROS2Context'),
-                                           ('Read','isaacsim.sensors.physics.IsaacReadIMU'),
+                                           ('Gate','isaacsim.core.nodes.IsaacSimulationGate'), ('Read','isaacsim.sensors.physics.IsaacReadIMU'),
                                            ('Publish','isaacsim.ros2.bridge.ROS2PublishImu')],
-                        keys.SET_VALUES:[('Read.inputs:imuPrim',[usdrt.Sdf.Path(imu)]),
+                        keys.SET_VALUES:[('Gate.inputs:step',5), ('Read.inputs:imuPrim',[usdrt.Sdf.Path(imu)]),
                                          ('Read.inputs:readGravity',True),('Publish.inputs:topicName','/imu/data'),
                                          ('Publish.inputs:frameId','imu_frame')],keys.CONNECT:imu_edges})

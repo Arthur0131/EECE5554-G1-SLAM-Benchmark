@@ -7,7 +7,7 @@
 def Xform "d435_link"
 {
     double3 xformOp:translate = (0.0576235, 0.01753, 0.41987)
-    double xformOp:rotateY = 47.6
+    double xformOp:rotateY = 37.6
     uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateY"]
     def Camera "RGB" (
         prepend apiSchemas = ["OmniSensorAPI"]

@@ -1,6 +1,6 @@
 {
-  "status": "PASS_USD_COMPOSITION_AND_FLOOR_GEOMETRY",
-  "source_sha256": "1ef94a0405d21189caac52acc0a920c53d12078b898c7545ec14526c6fe068aa",
+  "status": "GEOMETRY_UPDATED_REVALIDATION_REQUIRED",
+  "source_sha256": "d18d0dee35ea14ce7c55ea71b27dbb57f1793d47f2a7aa7b1d1e683c1c70c8da",
   "source": "../../g1_odometry_course.usda",
   "walkable_meshes": [
     "C_step_1",
@@ -74,5 +74,6 @@
     0.0,
     0.8050000003725291
   ],
-  "gpu_validated": false
+  "gpu_validated": false,
+  "notes": "A and G/H rough terrain and matching walkable query updated; 0\u20130.08 m terrain, visual-only grass; original height checks have not been rerun."
 }

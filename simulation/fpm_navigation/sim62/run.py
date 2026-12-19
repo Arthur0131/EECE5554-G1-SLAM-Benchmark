@@ -129,7 +129,7 @@ try:
         raise RuntimeError('Native policy observation layout differs from checkpoint')
     if cfg.observations.policy.base_ang_vel.scale!=.2 or cfg.observations.policy.joint_vel.scale!=.05 or cfg.observations.policy.enable_corruption:
         raise RuntimeError('Actor observation scaling/corruption differs from inference baseline')
-    if cfg.actions.joint_pos.scale!=.25 or cfg.sim.dt!=.005:
+    if cfg.actions.joint_pos.scale!=.25 or cfg.sim.dt!=.001 or cfg.decimation!=20:
         raise RuntimeError('Native action scale or physics timestep changed')
     import hashlib
     report.update(policy_sha256=hashlib.sha256((PROJECT/'foothold-prediction-model/demo/model_10000.pt').read_bytes()).hexdigest(),fpm_path=str(expected_fpm),fpm_sha256=hashlib.sha256(expected_fpm.read_bytes()).hexdigest(),observation_terms=names,observation_dimensions=dims)

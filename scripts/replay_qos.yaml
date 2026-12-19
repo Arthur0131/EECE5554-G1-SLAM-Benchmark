@@ -1,0 +1,48 @@
+/camera_info:
+  durability: volatile
+  history: keep_all
+  reliability: reliable
+/clock:
+  durability: volatile
+  history: keep_all
+  reliability: reliable
+/depth:
+  durability: volatile
+  history: keep_all
+  reliability: reliable
+/ground_truth/camera_frame:
+  durability: volatile
+  history: keep_all
+  reliability: reliable
+/ground_truth/g1_lidar:
+  durability: volatile
+  history: keep_all
+  reliability: reliable
+/ground_truth/imu_frame:
+  durability: volatile
+  history: keep_all
+  reliability: reliable
+/imu/data:
+  durability: volatile
+  history: keep_all
+  reliability: reliable
+/joint_states:
+  durability: volatile
+  history: keep_all
+  reliability: reliable
+/point_cloud:
+  durability: volatile
+  history: keep_all
+  reliability: reliable
+/rgb:
+  durability: volatile
+  history: keep_all
+  reliability: reliable
+/tf:
+  durability: volatile
+  history: keep_all
+  reliability: reliable
+/tf_static:
+  durability: transient_local
+  history: keep_all
+  reliability: reliable

@@ -14,7 +14,7 @@ from rosidl_runtime_py.utilities import get_message
 
 
 def main():
-    metadata = yaml.safe_load(Path('bag/metadata.yaml').read_text())['rosbag2_bagfile_information']
+    metadata = yaml.safe_load((Path(__import__('os').environ.get('G1_SMOKE_BAG','bag'))/'metadata.yaml').read_text())['rosbag2_bagfile_information']
     expected = {}
     counts = Counter()
     def count_message(topic_name, raw):
@@ -32,7 +32,7 @@ def main():
         # verifier checks each decoded CDR payload and its simulation timestamp.
         node.create_subscription(get_message(entry['topic_metadata']['type']), topic,
                                  partial(count_message, topic), qos, raw=True)
-    player = subprocess.Popen(['ros2','bag','play','bag','--rate','0.2','--delay','3',
+    player = subprocess.Popen(['ros2','bag','play',__import__('os').environ.get('G1_SMOKE_BAG','bag'),'--rate','0.2','--delay','3',
                                '--disable-keyboard-controls','--wait-for-all-acked','8000',
                                '--qos-profile-overrides-path',str(Path(__file__).with_name('qos.yaml'))])
     try:

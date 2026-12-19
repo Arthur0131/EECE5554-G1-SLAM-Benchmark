@@ -48,9 +48,9 @@ class Course62EnvCfg(FpmEnvCfg_PLAY):
         self.commands.base_velocity.ranges.heading = None
         self.commands.base_velocity.rel_standing_envs = 0.0
         self.commands.base_velocity.rel_turning_envs = 0.0
-        self.sim.dt = 0.005
-        self.decimation = 4
-        self.sim.render_interval = 4
+        self.sim.dt = 0.001
+        self.decimation = 20
+        self.sim.render_interval = 20
         self.scene.height_scanner.update_period = 0.02
         self.scene.contact_forces.update_period = 0.005
         self.episode_length_s = 300.0

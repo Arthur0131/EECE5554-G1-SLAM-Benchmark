@@ -95,6 +95,10 @@ class CourseController:
         vy = -math.sin(yaw)*ex + math.cos(yaw)*ey
         norm = math.hypot(vx, vy)
         limit = min(speed, remaining)
+        if self.index == len(self.segments) - 1 and s['id'] == 'H':
+            # Keep enough command to maintain gait on the final approach.
+            # Arrival, turning and acceleration limits are applied as before.
+            limit = min(speed, max(remaining, 0.22))
         if norm > 0:
             vx, vy = vx*limit/norm, vy*limit/norm
         if self.turning:

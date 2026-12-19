@@ -71,6 +71,20 @@ class AcquisitionRecorder(SensorGroundTruth):
             raise ValueError(f'Incomplete articulation tree: {parents}')
         self.parents = [parents[link] for link in self.links]
         self.parent_index = [len(self.links) if name=='world' else self.links.index(name) for name in self.parents]
+        # Export the exact loaded joint frames for offline encoder-only FK.
+        from pxr import UsdPhysics
+        geometry = {}
+        for prim in Usd.PrimRange(stage.GetPrimAtPath(root), Usd.TraverseInstanceProxies()):
+            if prim.GetName() not in self.names or not prim.IsA(UsdPhysics.RevoluteJoint):
+                continue
+            joint = UsdPhysics.RevoluteJoint(prim)
+            q0, q1 = joint.GetLocalRot0Attr().Get(), joint.GetLocalRot1Attr().Get()
+            geometry[prim.GetName()] = dict(parent=joint.GetBody0Rel().GetTargets()[0].name,
+                child=joint.GetBody1Rel().GetTargets()[0].name, axis=joint.GetAxisAttr().Get(),
+                p0=list(joint.GetLocalPos0Attr().Get()), p1=list(joint.GetLocalPos1Attr().Get()),
+                q0=[*q0.GetImaginary(),q0.GetReal()], q1=[*q1.GetImaginary(),q1.GetReal()])
+        assert set(geometry)==set(self.names)
+        (output/'joint_geometry.json').write_text(json.dumps(geometry,indent=2))
         super().start(robot, output)
 
     def sample(self):
@@ -78,7 +92,6 @@ class AcquisitionRecorder(SensorGroundTruth):
         from geometry_msgs.msg import PoseStamped, TransformStamped
         from sensor_msgs.msg import JointState
         from tf2_msgs.msg import TFMessage
-        super().sample()
         t = Time(nanoseconds=round(self.sim_time()*1e9)).to_msg()
         view = self.robot.root_view
         msg = JointState()
@@ -88,6 +101,9 @@ class AcquisitionRecorder(SensorGroundTruth):
         msg.position = view.get_dof_positions().numpy()[0].tolist()
         msg.velocity = view.get_dof_velocities().numpy()[0].tolist()
         self.joints.publish(msg)
+        if round(self.sim_time()*1000) % 5:
+            return
+        super().sample()
         poses = np.vstack((view.get_link_transforms().numpy()[0], [0,0,0,0,0,0,1]))
         pos, rot = poses[:,:3], Rotation.from_quat(poses[:,3:])
         parent_inv = rot[self.parent_index].inv()

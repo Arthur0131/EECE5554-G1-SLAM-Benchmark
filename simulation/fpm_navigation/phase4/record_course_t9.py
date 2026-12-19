@@ -12,6 +12,7 @@ import shutil
 import signal
 import subprocess
 import time
+import tempfile
 from datetime import datetime, timezone
 
 BASE = Path(__file__).resolve().parents[1]
@@ -63,10 +64,10 @@ def stop_group(proc, first):
 
 
 def record(mode):
+    seconds = 8 if mode == 'smoke' else 260
+    limit = 8 if mode == 'smoke' else 60
     if not MOUNT.is_absolute() or MOUNT == Path('/') or not UUID or '/' in UUID or UUID in ('.', '..'):
         raise ValueError('Set G1_RECORD_MOUNT and G1_RECORD_UUID to the dedicated external volume')
-    seconds = 8 if mode == 'smoke' else 240
-    limit = 8 if mode == 'smoke' else 60
     mount = json.loads(subprocess.check_output(
         ['findmnt', '-J', '-M', MOUNT, '-o', 'TARGET,SOURCE,FSTYPE,OPTIONS,MAJ:MIN']
     ))['filesystems'][0]
@@ -110,7 +111,7 @@ def record(mode):
         wrapper += ['--chdir', '/mnt', '--']
         environment = dict(os.environ, HEADLESS='1', LIVESTREAM='0', G1_PHASE1_SENSORS='1',
                            G1_PHASE3='1', G1_PHASE4='1', G1_PHASE3_CALIBRATION='0',
-                           G1_T9_HEADLESS_RTX='1', G1_PHASE1_EVIDENCE='/mnt', ROS_DOMAIN_ID='81',
+                           G1_T9_HEADLESS_RTX='1', G1_PHASE1_EVIDENCE='/mnt', ROS_DOMAIN_ID='86',
                            ROS_AUTOMATIC_DISCOVERY_RANGE='LOCALHOST', ROS_LOG_DIR='/mnt/logs/ros',
                            RMW_IMPLEMENTATION='rmw_fastrtps_cpp', ISAAC_SIM_DIR_62=str(SIM),
                            PYTHONOPTIMIZE='0', PYTHONDONTWRITEBYTECODE='1', PYTHONUNBUFFERED='1')
@@ -119,18 +120,27 @@ def record(mode):
                     str(LAB/'apps/isaaclab.python.headless.rendering.kit'),
                     '--real-time', '--speed', '0.3', '--stair-speed', '0.3',
                     '--turn-speed', '1.0', '--max-seconds', str(seconds)]
-        rec_args = [str(PHASE/'record.sh'), '/mnt/bag']
+        bag_path = Path('/mnt/bag')
+        if mode == 'smoke':
+            if shutil.disk_usage('/dev/shm').free < 4*GIB:
+                raise RuntimeError('Insufficient volatile smoke buffer')
+            # Keep the only large transient in RAM until the audit finishes.
+            scratch = Path(tempfile.mkdtemp(prefix='g1_final_smoke_', dir='/dev/shm'))
+            bag_path = scratch/'bag'
+            environment['G1_SMOKE_BAG'] = str(bag_path)
+            write_json('config/smoke_buffer.json', dict(bag=str(bag_path), storage='volatile tmpfs'))
+        rec_args = [str(PHASE/'record.sh'), str(bag_path)]
         sources = [PHASE/'record.sh', PHASE/'qos.yaml', PHASE/'acquisition.py',
                    BASE/'phase3/Mid360Approx.usda', BASE/'phase3/ground_truth.py',
                    BASE/'sim62/sensors_phase1/rig.usda', BASE/'sim62/sensors_phase1/graph.py',
                    BASE/'sim62/sensors_phase1/run.sh', BASE/'course_controller.py',
-                   BASE/'sim62/course_cfg.py', BASE/'sim62/joint_order.json', BASE.parent/'course_route.json',
+                   BASE/'sim62/run.py', BASE/'sim62/course_cfg.py', BASE/'sim62/joint_order.json', BASE.parent/'course_route.json',
                    BASE.parents[1]/'recording_reference.json', PHASE/'verify.py', PHASE/'check_course_playback.py', Path(__file__).resolve()]
         for src in sources:
             shutil.copyfile(src, Path('config') / src.name)
         write_json('config/recording.json', dict(mode=mode, mount=mount, uuid=UUID,
                    simulation=sim_args, recorder=rec_args, sim_version=(SIM/'VERSION').read_text().strip(),
-                   ros_domain=81, headless=True, initial_required_gib=limit, stop_below_gib=4))
+                   ros_domain=86, headless=True, initial_required_gib=limit, stop_below_gib=4))
         def spawn(args, log):
             with Path('logs', log).open('xb') as sink:
                 return subprocess.Popen(wrapper + args, env=environment, pass_fds=tuple(fd for fd,_ in bindings),
@@ -139,6 +149,8 @@ def record(mode):
 
         def alive():
             volume(root, 4)
+            if mode == 'smoke' and shutil.disk_usage('/dev/shm').free < 2*GIB:
+                raise RuntimeError('RAM buffer limit reached')
 
         sim = rec = worker = None
         status = {'mode': mode, 'stage': 'recording', 'verified': False}
@@ -153,9 +165,28 @@ def record(mode):
                     raise RuntimeError('Recorder not ready; inspect logs/record.log')
                 time.sleep(.25)
             sim = spawn(sim_args, 'simulation.log')
-            deadline = time.monotonic() + (360 if mode == 'smoke' else 5400)
+            deadline = time.monotonic() + (1500 if mode == 'smoke' else 5400)
+            last_audit = 0.
+            last_bytes = None
+            previous_time = None
             while sim.poll() is None:
                 alive()
+                if mode == 'full' and time.monotonic()-last_audit > 10:
+                    last_audit = time.monotonic()
+                    tracks=list(Path('sim62_runs').glob('*/tracking.csv'))
+                    if tracks and tracks[0].stat().st_size > 0:
+                        with tracks[0].open('rb') as f:
+                            f.seek(max(0,tracks[0].stat().st_size-8192))
+                            complete=[line for line in f.read().decode().splitlines() if len(line.split(','))==13 and line.split(',')[0].replace('.','',1).isdigit()]
+                        if complete:
+                            r=complete[-1].split(',')
+                            now_s=float(r[0])
+                            size=sum(x.stat().st_size for x in Path('bag').glob('*.mcap'))
+                            if previous_time is not None and now_s > previous_time+1 and size == last_bytes and now_s > 5:
+                                raise RuntimeError('Tracking advances but MCAP is not growing')
+                            previous_time,last_bytes=now_s,size
+                            with Path('logs/progress.csv').open('a') as f:
+                                f.write(f'{now_s},{r[9]},{r[12]},{size},{shutil.disk_usage(".").free}\n')
                 if rec.poll() is not None or time.monotonic() > deadline:
                     raise RuntimeError('Recorder stopped early or wall time limit reached')
                 time.sleep(.4)
@@ -180,10 +211,13 @@ def record(mode):
                 raise RuntimeError('Simulation exited unsuccessfully')
             # Preserve the original data and make the verification path portable.
             Path('run_directory.txt').write_text(str(runs[0].parent) + '\n')
+            if mode == 'smoke':
+                shutil.copyfile(bag_path/'metadata.yaml', 'smoke_metadata.yaml')
             status['stage'] = 'validation'
             write_json('status.json', status)
             commands = [('verification.log', ['/usr/bin/python3', '-B', str(PHASE/'verify.py'), '.', mode])]
             if mode == 'smoke':
+                commands.append(('foot.log', ['/usr/bin/python3','-B',str(BASE.parents[1]/'scripts/foot_kinematics.py'),'.']))
                 commands.append(('playback.log', ['/usr/bin/python3', '-B', str(PHASE/'check_course_playback.py')]))
             for log, args in commands:
                 worker = spawn(['bash','-c','source /opt/ros/jazzy/setup.bash && exec "$@"','ros',*args], log)

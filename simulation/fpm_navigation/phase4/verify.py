@@ -62,7 +62,7 @@ def verify(out, course_mode=None):
             m[:3,:3]=Rotation.from_quat([float(row[k]) for k in ('qx','qy','qz','qw')]).as_matrix()
             gt[row['frame']][round(float(row['sim_time_s'])*1e9)] = m
     reader = bag.SequentialReader()
-    reader.open(bag.StorageOptions(uri=str(out/'bag'),storage_id='mcap'),bag.ConverterOptions('',''))
+    reader.open(bag.StorageOptions(uri=__import__('os').environ.get('G1_SMOKE_BAG',str(out/'bag')),storage_id='mcap'),bag.ConverterOptions('',''))
     names={t.name:t.type for t in reader.get_all_topics_and_types()}
     classes={name:get_message(typ) for name,typ in names.items()}
     times, frames = defaultdict(list),defaultdict(set)
@@ -71,6 +71,8 @@ def verify(out, course_mode=None):
     paired = 0
     depth_fraction, ranges, cloud_sizes = [], [], []
     imu_attitudes = []
+    previous_joint = None
+    repeated_joint_vectors = 0
     intr = None
     tf_links = {}
     while reader.has_next():
@@ -110,6 +112,9 @@ def verify(out, course_mode=None):
             elif topic=='/joint_states':
                 assert list(msg.name)==run['joint_names'] and len(msg.position)==len(msg.velocity)==29
                 assert np.all(np.isfinite(msg.position)) and np.all(np.isfinite(msg.velocity))
+                vector=tuple(msg.position)+tuple(msg.velocity)
+                repeated_joint_vectors += vector==previous_joint
+                previous_joint=vector
                 if t in telemetry:
                     i=telemetry[t]
                     pos_error=max(pos_error,float(np.max(abs(positions[i].ravel()-msg.position))))
@@ -144,7 +149,7 @@ def verify(out, course_mode=None):
         assert 0 <= bagstamp < (duration+1)*10**9
         times[topic].append(t)
     rates={'/clock':50,'/rgb':30,'/depth':30,'/camera_info':30,'/point_cloud':10,
-           '/imu/data':200,'/joint_states':200,'/tf':200,**{'/ground_truth/'+f:200 for f in FRAMES}}
+           '/imu/data':200,'/joint_states':1000,'/tf':200,**{'/ground_truth/'+f:200 for f in FRAMES}}
     assert set(times)==set(rates)|{'/tf_static'}, list(times)
     # Isaac's IMU sensor time is quantized like float32 seconds. Bound its
     # roundoff at the actual timestamp; retain the same missing-sample checks.
@@ -178,7 +183,7 @@ def verify(out, course_mode=None):
     synced=set(times['/rgb'])&set(times['/depth'])&set(times['/camera_info'])
     assert len(synced)==len(times['/rgb'])==len(times['/depth'])==len(times['/camera_info'])
     assert all(stats[k]['missing_inside']==0 for k in rates)
-    assert all(times[k]==times['/tf'] for k in ['/joint_states',*['/ground_truth/'+f for f in FRAMES]])
+    assert all(times[k]==times['/tf'] for k in ['/ground_truth/'+f for f in FRAMES])
     assert intr and np.allclose(np.array(intr['K']).reshape(3,3),np.array(intr['P']).reshape(3,4)[:,:3])
     assert abs(intr['K'][0] - 1280*1.88/2.604)<1 and abs(intr['K'][4]-720*1.88/1.462)<3
     assert np.allclose([intr['K'][2],intr['K'][5]],[640,360],atol=1)
@@ -187,16 +192,22 @@ def verify(out, course_mode=None):
             assert stats[topic]['first_ns'] < 1e9 and stats[topic]['last_ns'] > (duration-.5)*1e9, topic
     assert paired >= (int(duration*9) if course_mode else 240)
     assert max(pos_error,vel_error,tf_chain_error,gt_error)<1e-5
+    assert stats['/joint_states']['missing_inside']==0 and repeated_joint_vectors==0
     imu=np.array(times['/imu/data'])
-    imu_grid_error=int(abs(imu-np.rint(imu/5000000)*5000000).max())
+    # Native IMU may start at any physics tick, then gate every five ticks.
+    ticks=np.rint(imu/1_000_000).astype(np.int64)
+    imu_grid_error=int(np.max(np.abs(imu-ticks*1_000_000)))
     assert imu_grid_error < max(2000, imu_ulp_ns/2 + 2)
-    observed=Rotation.from_quat(imu_attitudes)
-    grid=(np.rint(imu/5000000)*5000000).astype('int64')
-    attitude_error={}
-    for lag in (0,5000000):
-        truth=Rotation.from_matrix(np.stack([gt['imu_frame'][t-lag][:3,:3] for t in grid]))
-        attitude_error[str(lag)]=float(np.degrees((truth.inv()*observed).magnitude()).max())
-    summary=dict(imu_attitude_max_deg_by_gt_lag_ns=attitude_error,topics=stats, RGBD_common_stamps=len(synced),intrinsics=intr,depth_sampled_valid_min=min(depth_fraction),
+    assert np.all(np.diff(ticks)==5)
+    from scipy.spatial.transform import Slerp
+    gt_times=np.array(sorted(gt['imu_frame']))
+    inside=(imu>=gt_times[0]) & (imu<=gt_times[-1])
+    assert np.count_nonzero(inside) > .95*len(imu)
+    reference=Rotation.from_matrix(np.stack([gt['imu_frame'][t][:3,:3] for t in gt_times]))
+    truth=Slerp(gt_times/1e9,reference)(imu[inside]/1e9)
+    error=np.degrees((truth.inv()*Rotation.from_quat(imu_attitudes)[inside]).magnitude())
+    attitude_error={'unshifted_max_deg':float(error.max()),'unshifted_median_deg':float(np.median(error))}
+    summary=dict(repeated_joint_vectors=repeated_joint_vectors,imu_attitude_vs_interpolated_gt_deg=attitude_error,imu_phase_mod_5ms=int(ticks[0]%5),topics=stats, RGBD_common_stamps=len(synced),intrinsics=intr,depth_sampled_valid_min=min(depth_fraction),
                  depth_sampled_range_m=[min(pair[0] for pair in ranges),max(pair[1] for pair in ranges)],
                  lidar_points_min_max=[min(cloud_sizes),max(cloud_sizes)],imu_grid_error_ns=imu_grid_error,
                  gt_csv_rows_per_frame={k:len(v) for k,v in gt.items()}, dynamic_parents=tf_links,
